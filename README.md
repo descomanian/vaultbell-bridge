@@ -1,5 +1,8 @@
 # Vaultbell Bridge
 
+> [!IMPORTANT]
+> **Still in development.** This plugin needs a matching version of the Vaultbell app, which is not released yet. A compatible app version will follow soon. The current release (1.0.0) does not work with this plugin.
+
 **Reminders from Obsidian vaults in Android's app storage.**
 An Obsidian plugin that hands your open tasks with a date over to [Vaultbell](https://github.com/descomanian/vaultbell), the local-first reminder app for Android.
 
@@ -7,7 +10,7 @@ An Obsidian plugin that hands your open tasks with a date over to [Vaultbell](ht
 
 > Works with [Obsidian](https://obsidian.md). Not affiliated with or endorsed by Obsidian.
 
-> **Early version.** The logic is covered by automated tests, but it has seen little use on real phones so far. Keep a backup of your vault and please [report problems](../../issues).
+> The logic is covered by automated tests, but has not been tested on real phones yet. Keep a backup of your vault and please [report problems](../../issues).
 
 ## Do I need this?
 
@@ -27,7 +30,7 @@ open tasks with a date  ── plugin ──►  vaultbell-tasks.txt  ───�
 ## Requirements
 
 - Obsidian for Android 1.13 or newer
-- A Vaultbell version with handover support (newer than 1.0.0)
+- A Vaultbell version with handover support (not released yet, coming soon)
 - Android's "all files" permission for Obsidian; the plugin asks for it when you choose the folder
 
 On desktop and iOS the plugin does nothing except show its settings.
