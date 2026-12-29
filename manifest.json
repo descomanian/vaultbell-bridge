@@ -1,0 +1,10 @@
+{
+  "id": "vaultbell-bridge",
+  "name": "Vaultbell Bridge",
+  "version": "0.1.0",
+  "minAppVersion": "1.13.0",
+  "description": "Hands open tasks with a date over to the Vaultbell reminder app on Android, for vaults in the app storage.",
+  "author": "descomanian",
+  "authorUrl": "https://github.com/descomanian",
+  "isDesktopOnly": false
+}
