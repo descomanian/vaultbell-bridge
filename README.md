@@ -1,34 +1,87 @@
 # Vaultbell Bridge
 
-Obsidian plugin that hands reminders over to [Vaultbell](https://github.com/descomanian/vaultbell), the local-first reminder app for Android.
+**Reminders from Obsidian vaults in Android's app storage.**
+An Obsidian plugin that hands your open tasks with a date over to [Vaultbell](https://github.com/descomanian/vaultbell), the local-first reminder app for Android.
 
-You need it only if your vault is in Obsidian's **app storage**. Android locks that folder for every other app, so Vaultbell cannot read the vault itself. The plugin writes your open tasks with a date to a small folder both apps can open, and checks tasks off that you completed in Vaultbell. Vaults in device storage work without this plugin.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 > Works with [Obsidian](https://obsidian.md). Not affiliated with or endorsed by Obsidian.
 
+> **Early version.** The logic is covered by automated tests, but it has seen little use on real phones so far. Keep a backup of your vault and please [report problems](../../issues).
+
+## Do I need this?
+
+| Where is your vault on the phone? | What you need |
+|---|---|
+| Device storage, e.g. `Documents/MyVault` | Only Vaultbell. Choose the vault folder there. |
+| Obsidian's **app storage** | Vaultbell **and** this plugin. |
+
+Android locks the app storage of Obsidian for every other app, so Vaultbell cannot read such a vault itself. This plugin runs inside Obsidian and passes on just what is needed:
+
+```
+Obsidian (app storage)                 shared folder                     Vaultbell
+open tasks with a date  ── plugin ──►  vaultbell-tasks.txt  ──────────►  reminders, alarms
+[x] in the note         ◄── plugin ──  vaultbell-done.txt   ◄──────────  "Done"
+```
+
+## Requirements
+
+- Obsidian for Android 1.13 or newer
+- A Vaultbell version with handover support (newer than 1.0.0)
+- Android's "all files" permission for Obsidian; the plugin asks for it when you choose the folder
+
+On desktop and iOS the plugin does nothing except show its settings.
+
+## Installation
+
+1. Download `main.js` and `manifest.json` from the [latest release](../../releases).
+2. Put both into `.obsidian/plugins/vaultbell-bridge/` in your vault. With Obsidian Sync you can do this on a computer, if syncing of community plugins is switched on.
+3. On the phone: *Settings → Community plugins*, reload the list and enable **Vaultbell Bridge**.
+
 ## Setup
 
-1. Create a folder on the phone, for example `Documents/Vaultbell`.
-2. Copy `main.js` and `manifest.json` to `.obsidian/plugins/vaultbell-bridge/` in your vault and enable the plugin on the phone.
-3. Plugin settings → **Choose folder**: allow file access, pick the folder.
-4. In Vaultbell, choose the same folder as vault folder.
+Keep this order. Vaultbell decides whether a folder is a vault or a handover folder at the moment you choose it.
 
-To check tasks off in your notes, also switch on *Write done to note* in Vaultbell.
+1. Create an empty folder in shared storage, for example `Documents/Vaultbell`.
+2. In the plugin settings tap **Choose folder**, allow file access and pick that folder.
+3. In Vaultbell choose **the same folder** as vault folder. Vaultbell recognizes the handover.
+4. Optional: switch on *Write done to note* in Vaultbell, so completed tasks are checked off in your notes.
 
-## What it does
+Use a separate folder for each vault.
 
-- Hands over while Obsidian is open: at start, after changes, when you leave the app.
-- Hands over open tasks with a date (outside of code blocks) and the date properties `reminder`, `due`, `remind`. Never whole notes.
-- Changes a note only to turn `[ ]` into `[x]`, and only if the line still has exactly the same text. Repeating tasks are never changed.
-- Does nothing on desktop and iOS.
+## Settings
 
-## Privacy and file access
+| Setting | Meaning |
+|---|---|
+| Handover folder | Stored on this device only. |
+| Hand over now | Writes immediately and shows the time of the last handover. Also available as the command *Hand over reminders now*. |
+| Excluded folders | Tasks from these folders never leave the vault. |
+| Property names | Date properties to hand over. Default: `reminder`, `due`, `remind`. |
 
-- No network access.
-- The plugin writes outside of your vault: two text files, `vaultbell-tasks.txt` (written by the plugin) and `vaultbell-done.txt` (written by Vaultbell), only in the folder you choose. That folder is in shared storage, apps with access to all files can read it. Use *Excluded folders* for anything that should stay in the vault.
-- Obsidian needs Android's "all files" permission for this. Obsidian has no official plugin API for files outside of the vault, so the plugin uses the same internal calls as Obsidian's own Importer plugin. An Obsidian update can break that; it is contained in `src/shared-folder.ts`.
+## How it behaves
 
-The file format is described in `docs/bridge.md` of the Vaultbell repository.
+- **When:** at start, shortly after you change a note, when you leave or return to Obsidian. The plugin cannot run while Obsidian is closed. Alarms that are already set in Vaultbell ring anyway.
+- **What is handed over:** open tasks that contain a date (`2026-11-14`) and are not in a code block, plus the date properties and the `title` of a note. Never whole notes. Which date formats become reminders is decided in Vaultbell.
+- **What is changed in your notes:** only `[ ]` to `[x]`, and only if the line still has exactly the same text. Repeating tasks are never changed.
+
+## Privacy
+
+- No network access, no telemetry.
+- **The plugin accesses files outside of your vault.** It reads and writes only `vaultbell-tasks.txt` and `vaultbell-done.txt` in the folder you choose, and lists that folder to find them.
+- The handed-over lines are stored there as plain text. That folder is in shared storage, so apps with access to all files can read it. Use *Excluded folders* for anything private.
+- Obsidian has no official plugin API for files outside of the vault. The plugin uses the same internal calls as Obsidian's own Importer plugin. An Obsidian update can break this.
+
+## Troubleshooting
+
+**Vaultbell does not recognize the folder.** Tap *Hand over* in the plugin first, then choose the folder in Vaultbell again.
+
+**A task does not show up.** Open Obsidian so it can sync and hand over, then scan in Vaultbell. Check that the date format is switched on in Vaultbell's detection settings and that the folder is not excluded.
+
+**A completed task is still open in the note.** Switch on *Write done to note* in Vaultbell and open Obsidian. If the line was edited in the meantime, or if the task repeats, the note stays unchanged on purpose.
+
+**"This folder is already used by the vault …"** Choose a separate folder. If the other vault no longer uses it, delete the two `vaultbell-*.txt` files.
+
+**Removing the plugin.** Uninstall it and delete the handover folder. Your notes are not affected.
 
 ## Development
 
@@ -38,7 +91,13 @@ npm test
 npm run build
 ```
 
-`npm run build` type-checks and writes `main.js`. For a release, attach `main.js` and `manifest.json` to a GitHub release whose tag is the version number.
+`npm run build` type-checks the sources and writes `main.js`.
+
+- `src/core.ts`: file format and note handling, no Obsidian dependency
+- `src/shared-folder.ts`: all undocumented file access
+- [docs/handover-format.md](docs/handover-format.md): the format, if you want to use the handover from another app
+
+Issues and small pull requests are welcome. Please add a test for changes to `core.ts`.
 
 ## License
 
